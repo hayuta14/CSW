@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FPT Employee Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏢 FPT Employee Management System</h1>
+        
+        <div class="section">
+            <h2>Add New Employee</h2>
+            <div id="addMessage" class="message"></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="addName">Name:</label>
+                    <input type="text" id="addName" placeholder="Enter employee name" required>
+                </div>
+                <div class="form-group">
+                    <label for="addSalary">Salary:</label>
+                    <input type="number" id="addSalary" placeholder="Enter salary" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <button onclick="addEmployee()">Add Employee</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Update Employee</h2>
+            <div id="updateMessage" class="message"></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="updateId">ID:</label>
+                    <input type="number" id="updateId" placeholder="Enter employee ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="updateName">Name:</label>
+                    <input type="text" id="updateName" placeholder="Enter new name">
+                </div>
+                <div class="form-group">
+                    <label for="updateSalary">Salary:</label>
+                    <input type="number" id="updateSalary" placeholder="Enter new salary" step="0.01">
+                </div>
+                <div class="form-group">
+                    <button onclick="updateEmployee()">Update Employee</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>All Employees</h2>
+            <button onclick="getEmployees()" class="btn-secondary">Refresh List</button>
+            <div id="getMessage" class="message"></div>
+            <table id="employeesTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Salary</th>
+                    </tr>
+                </thead>
+                <tbody id="employeesTableBody">
+                    <tr>
+                        <td colspan="3" style="text-align: center;">Click "Refresh List" to load employees</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8080/api/employees';
+
+        function showMessage(elementId, message, isSuccess) {
+            const messageEl = document.getElementById(elementId);
+            messageEl.textContent = message;
+            messageEl.className = `message ${isSuccess ? 'success' : 'error'} show`;
+            setTimeout(() => {
+                messageEl.classList.remove('show');
+            }, 3000);
+        }
+
+        async function getEmployees() {
+            try {
+                const response = await fetch(API_BASE_URL);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch employees');
+                }
+                const employees = await response.json();
+                displayEmployees(employees);
+                showMessage('getMessage', `Successfully loaded ${employees.length} employee(s)`, true);
+            } catch (error) {
+                showMessage('getMessage', 'Error: ' + error.message, false);
+                console.error('Error:', error);
+            }
+        }
+
+        function displayEmployees(employees) {
+            const tbody = document.getElementById('employeesTableBody');
+            if (employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center;">No employees found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = employees.map(emp => `
+                <tr>
+                    <td>${emp.id}</td>
+                    <td>${emp.name}</td>
+                    <td>$${emp.salary.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function addEmployee() {
+            const name = document.getElementById('addName').value.trim();
+            const salary = parseFloat(document.getElementById('addSalary').value);
+
+            if (!name || !salary || salary <= 0) {
+                showMessage('addMessage', 'Please enter valid name and salary', false);
+                return;
+            }
+
+            try {
+                const response = await fetch(API_BASE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name, salary })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to add employee');
+                }
+
+                const employee = await response.json();
+                showMessage('addMessage', `Employee added successfully! ID: ${employee.id}`, true);
+                document.getElementById('addName').value = '';
+                document.getElementById('addSalary').value = '';
+                getEmployees();
+            } catch (error) {
+                showMessage('addMessage', 'Error: ' + error.message, false);
+                console.error('Error:', error);
+            }
+        }
+
+        async function updateEmployee() {
+            const id = parseInt(document.getElementById('updateId').value);
+            const name = document.getElementById('updateName').value.trim();
+            const salary = document.getElementById('updateSalary').value ? 
+                parseFloat(document.getElementById('updateSalary').value) : null;
+
+            if (!id || id <= 0) {
+                showMessage('updateMessage', 'Please enter a valid employee ID', false);
+                return;
+            }
+
+            if (!name && !salary) {
+                showMessage('updateMessage', 'Please enter at least name or salary to update', false);
+                return;
+            }
+
+            const updateData = { id };
+            if (name) updateData.name = name;
+            if (salary !== null && salary > 0) updateData.salary = salary;
+
+            try {
+                const response = await fetch(API_BASE_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error('Employee not found');
+                    }
+                    throw new Error('Failed to update employee');
+                }
+
+                const employee = await response.json();
+                showMessage('updateMessage', `Employee updated successfully!`, true);
+                document.getElementById('updateId').value = '';
+                document.getElementById('updateName').value = '';
+                document.getElementById('updateSalary').value = '';
+                getEmployees();
+            } catch (error) {
+                showMessage('updateMessage', 'Error: ' + error.message, false);
+                console.error('Error:', error);
+            }
+        }
+
+        // Load employees on page load
+        window.onload = function() {
+            getEmployees();
+        };
+    </script>
+</body>
+</html>
+
